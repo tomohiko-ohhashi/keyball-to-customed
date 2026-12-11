@@ -70,8 +70,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   ),
 
   // 3: 記号（F・J・英数・BS 長押し。このレイヤーではボールがスクロールになる）
+  // 書きこみモード（QK_BOOT）：F か J を押したまま、外側のいちばん上の角（Tab／Esc の位置）。
+  // 両方にボールがあると右の親指の QK_BOOT はボールの下で押せないので、角にも置いた（左右とも同じ覚え方）
   [3] = LAYOUT_universal(
-    _______,     KC_QUOT,     KC_DQUO,     KC_EQL,      KC_ASTR,     KC_TILD,               _______,     _______,     KC_LPRN,     KC_RPRN,     KC_PLUS,     _______,
+    QK_BOOT,     KC_QUOT,     KC_DQUO,     KC_EQL,      KC_ASTR,     KC_TILD,               _______,     _______,     KC_LPRN,     KC_RPRN,     KC_PLUS,     QK_BOOT,
     _______,     KC_AT,       KC_SCLN,     KC_DLR,      _______,     KC_GRV,                KC_HASH,     _______,     KC_LBRC,     KC_RBRC,     _______,     _______,
     _______,     KC_PERC,     KC_EXLM,     KC_CIRC,     KC_PIPE,     KC_BSLS,               KC_AMPR,     KC_COLN,     KC_LCBR,     KC_RCBR,     _______,     _______,
     QK_BOOT,     KBC_RST,     _______,     _______,     _______,               _______,     KC_ENT,      KC_DEL,      _______,     QK_BOOT

@@ -21,9 +21,13 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #pragma once
 
 #ifdef RGBLIGHT_ENABLE
+// 光りかたの効果。1つ入れるごとに数百バイト増える（2026-12-11 に測った値。残り 1,100 バイトのとき）：
+//   STATIC_GRADIENT +244 / ALTERNATING +624 / RGB_TEST +632 / RAINBOW_MOOD +650 / RAINBOW_SWIRL +704
+//   KNIGHT +830 / SNAKE +846 / BREATHING +920 / CHRISTMAS +928 / TWINKLE +1,630（入らない）
+// 入れたのは RAINBOW_SWIRL（流れる虹）だけ。Remap のライティングの画面で選べる
 //#    define RGBLIGHT_EFFECT_BREATHING
 //#    define RGBLIGHT_EFFECT_RAINBOW_MOOD
-//#    define RGBLIGHT_EFFECT_RAINBOW_SWIRL
+#    define RGBLIGHT_EFFECT_RAINBOW_SWIRL
 //#    define RGBLIGHT_EFFECT_SNAKE
 //#    define RGBLIGHT_EFFECT_KNIGHT
 //#    define RGBLIGHT_EFFECT_CHRISTMAS
