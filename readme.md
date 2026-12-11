@@ -2,8 +2,10 @@
 
 自分用の Keyball44 のファームウェア。キーマップは [keyball44/keymaps/via_mykeyball](keyball44/keymaps/via_mykeyball)。
 
-- **PC 側のキーボード配列は US（英語）前提**（2026-12 に JIS 前提から直した）。親指の「英数」（`KC_LNG2`）・「かな」（`KC_LNG1`）は OS の配列に関係なく IME のオフ・オンになる
-- 細かく動かすプレシジョンモード：数字・記号のレイヤー（Enter 長押し）にいる間は CPI が 200 に下がる（`config.h` の `PRECISION_LAYER`）。`PRC_TOG`（押すたびにオン・オフ）・`PRC_SW`（押している間だけ）は Remap の User 1・User 2 に割り当てる
+- **キー配置は Remap（VIA）で使っている配置をそのまま写してある**（2026-12-11）。書きこむと Remap で変えた配置はこのソースに戻るので、Remap で変えたらここにも写す
+- PC 側のキーボード配列は US（英語）前提。英数（`KC_LNG2`）・かな（`KC_LNG1`）は OS の配列に関係なく IME のオフ・オンになる
+- 細かく動かすプレシジョンモード：`PRC_SW`（押している間だけ）はマウスのレイヤーの A・; とレイヤー5の A。`PRC_TOG`（押すたびにオン・オフ）も使える。CPI は 200（`config.h` の `PRECISION_CPI`）。`PRECISION_LAYER` を入れると、そのレイヤーにいる間も下がる（今は使っていない）
+- **容量**：Pro Micro に書けるのは 28,672 バイトまで。GitHub Actions は超えたら失敗、残り 512 バイト未満で警告
 
 ## ビルド（GitHub Actions）
 
