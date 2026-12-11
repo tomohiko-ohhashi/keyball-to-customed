@@ -60,6 +60,30 @@ static const char PROGMEM agumon2[] = {
 };
 
 #include "timer.h"
+#include "transactions.h"
+
+// 肉（骨つき肉）8x8px。ごはんのあいだ、アグモンの頭の上に出す
+static const char PROGMEM meat[] = {0x1C, 0x3E, 0x7F, 0x7F, 0x3E, 0x1C, 0x20, 0x50};
+
+// 肉をもらった時刻（サブ側）。FEED_TIME のあいだ食べる
+#define FEED_TIME 4000
+static uint16_t feed_time  = 0;
+static bool     feeding    = false;
+
+// サブ側：メインから「肉をあげた」が届いた
+static void agumon_feed_rpc(uint8_t in_len, const void *in, uint8_t out_len, void *out) {
+    feed_time = timer_read();
+    feeding   = true;
+}
+
+// メイン側：AGU_FEED を押したとき。アグモンはサブ側の OLED にいるので、サブに知らせる
+void agumon_feed(void) {
+    transaction_rpc_send(USER_AGU_FEED, 0, NULL);
+}
+
+void keyboard_post_init_user(void) {
+    transaction_register_rpc(USER_AGU_FEED, agumon_feed_rpc);
+}
 
 // アニメフレーム数
 #define FRAME_COUNT 56
@@ -100,7 +124,15 @@ static void render_agumon(void) {
         last_frame_update_time = timer_read(); // 最後の更新時刻を現在の時刻に設定
     }
 
-    uint8_t     f   = pgm_read_byte(&anime_frames[current_frame]);
+    uint8_t f = pgm_read_byte(&anime_frames[current_frame]);
+    // ごはん中：肉を出して、食べる絵（2）と待つ絵（1）を交互に
+    if (feeding && timer_elapsed(feed_time) > FEED_TIME) feeding = false;
+    // 1秒ごとにひと口：肉の左（身）から2列ずつ欠けていき、最後は骨だけ残る
+    uint8_t bite = feeding ? timer_elapsed(feed_time) / 1000 * 2 : sizeof(meat);
+    for (uint8_t x = 0; x < sizeof(meat); x++) {
+        oled_write_raw_byte(x < bite && x < 6 ? 0 : (feeding ? pgm_read_byte(&meat[x]) : 0), 7 * AGUMON_W + 12 + x);
+    }
+    if (feeding) f = (timer_read() & 0x100) ? 2 : 1;
     const char *img = agumon_images[f & 0x03];
 
     oled_set_cursor(0, 8);  // 画像表示する位置

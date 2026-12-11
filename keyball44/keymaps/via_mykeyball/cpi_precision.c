@@ -69,6 +69,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 tap_code(KC_END);
             }
             return false;
+        #ifdef OLED_ENABLE
+        // アグモンに肉をあげる（custom_oled.c）
+        case AGU_FEED:
+            if (record->event.pressed) agumon_feed();
+            return false;
+        #endif
         default: break;
     }
     return true;

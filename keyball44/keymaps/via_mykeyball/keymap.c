@@ -34,6 +34,7 @@ enum my_keyball_keycodes {
     PRC_TOG,                      // Precision モードトグル REMAP User 1 キーで設定
     PRC_SW,                       // Precision モードスイッチ REMAP User 2 キーで設定
     F15_END,                      // F15 → End と続けて押す（もとは Remap の Macro 0。書きこんでも消えないようソースに入れた）。REMAP User 3
+    AGU_FEED,                     // アグモンに肉をあげる（サブ側の OLED で食べる）。REMAP User 4（Any なら 0x7E44）
 };
 
 // キー配置は、2026-12-11 にキーボードから読み出した Remap（VIA）の配置をそのまま写したもの（backup/2026-12-11/）。
