@@ -88,3 +88,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // スナップモードに遷移するためのインターバル(ミリ秒)を変更するには `KEYBALL_SCROLLSNAP_RESET_TIMER` を、それぞれ config.h で設定できる。
 #define KEYBALL_SCROLLSNAP_TENSION_THRESHOLD 3
 #define KEYBALL_SCROLLSNAP_RESET_TIMER 200
+
+// 左右両方にボールがあるとき、子機側のボールも親機側と同じモードにする（lib/keyball/keyball.c）。
+// ふだんはどちらもカーソル、スクロールモード（レイヤー3）ではどちらもスクロール。
+// これを消すと元の動き（子機側のボールだけ逆のモード＝ふだんはスクロール）に戻る
+#define KEYBALL_DUAL_BALL_SAME_MODE
