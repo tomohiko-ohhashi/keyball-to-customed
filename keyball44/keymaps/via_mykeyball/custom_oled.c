@@ -127,8 +127,10 @@ static void render_agumon(void) {
     uint8_t f = pgm_read_byte(&anime_frames[current_frame]);
     // ごはん中：肉を出して、食べる絵（2）と待つ絵（1）を交互に
     if (feeding && timer_elapsed(feed_time) > FEED_TIME) feeding = false;
+    // 1秒ごとにひと口：肉の左（身）から2列ずつ欠けていき、最後は骨だけ残る
+    uint8_t bite = feeding ? timer_elapsed(feed_time) / 1000 * 2 : sizeof(meat);
     for (uint8_t x = 0; x < sizeof(meat); x++) {
-        oled_write_raw_byte(feeding ? pgm_read_byte(&meat[x]) : 0, 7 * AGUMON_W + 12 + x);
+        oled_write_raw_byte(x < bite && x < 6 ? 0 : (feeding ? pgm_read_byte(&meat[x]) : 0), 7 * AGUMON_W + 12 + x);
     }
     if (feeding) f = (timer_read() & 0x100) ? 2 : 1;
     const char *img = agumon_images[f & 0x03];
