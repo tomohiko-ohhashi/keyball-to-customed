@@ -280,8 +280,17 @@ report_mouse_t pointing_device_driver_get_report(report_mouse_t rep) {
         // modify mouse report by PMW3360 motion.
         motion_to_mouse(&keyball.this_motion, &rep, is_keyboard_left(), keyball.scroll_mode);
 #ifdef KEYBALL_DUAL_BALL_SAME_MODE
-        // 左右両方にボールがあるとき、相手側のボールも同じモードにする（ふだんはどちらもカーソル、スクロールモードではどちらもスクロール）
-        motion_to_mouse(&keyball.that_motion, &rep, !is_keyboard_left(), keyball.scroll_mode);
+        // 左右両方にボールがあるとき、相手側のボールも同じモードにする（ふだんはどちらもカーソル、スクロールモードではどちらもスクロール）。
+        // motion_to_mouse は rep の x/y（または h/v）を「代入」で書くので、同じ rep に2回書くと後の相手側で上書きされ、
+        // USB をさした側のボールが効かなくなる。相手側は空のレポートに書いてから足し合わせる。
+        {
+            report_mouse_t that = {0};
+            motion_to_mouse(&keyball.that_motion, &that, !is_keyboard_left(), keyball.scroll_mode);
+            rep.x = clip2int8((int16_t)rep.x + that.x);
+            rep.y = clip2int8((int16_t)rep.y + that.y);
+            rep.h = clip2int8((int16_t)rep.h + that.h);
+            rep.v = clip2int8((int16_t)rep.v + that.v);
+        }
 #else
         // 元の動き：両方にボールがあると、相手側のボールは逆のモード（片方カーソル・片方スクロール）
         motion_to_mouse(&keyball.that_motion, &rep, !is_keyboard_left(), keyball.scroll_mode ^ keyball.this_have_ball);
