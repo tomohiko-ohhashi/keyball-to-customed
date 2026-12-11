@@ -1,0 +1,84 @@
+# Keyball44 のファームウェア（.hex）を GitHub の上でビルドする。
+# できた .hex は、Actions の実行結果のページの「Artifacts」からダウンロードできる。
+name: Build firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      keymap:
+        description: "keyball44 のキーマップ名"
+        default: via_mykeyball
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  # readme にある、Keyball のファームで動作確認されている QMK の版
+  QMK_VERSION: "0.22.14"
+  KEYBOARD: keyball/keyball44
+  KEYMAP: ${{ github.event.inputs.keymap || 'via_mykeyball' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+        with:
+          path: keyball
+
+      - name: Checkout QMK
+        uses: actions/checkout@v4
+        with:
+          repository: qmk/qmk_firmware
+          ref: ${{ env.QMK_VERSION }}
+          path: qmk
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-avr avr-libc binutils-avr
+          python -m pip install qmk -r qmk/requirements.txt
+
+      - name: Put Keyball sources into QMK
+        run: |
+          mkdir -p qmk/keyboards/keyball
+          cp -r keyball/drivers keyball/lib keyball/keyball39 keyball/keyball44 keyball/keyball46 keyball/keyball61 keyball/one47 keyball/readme.md qmk/keyboards/keyball/
+
+      - name: Build
+        working-directory: qmk
+        run: make SKIP_GIT=yes "${KEYBOARD}:${KEYMAP}" 2>&1 | tee build.log
+
+      # Pro Micro（ATmega32U4・Caterina）に書けるのは 28,672 バイトまで。
+      # ビルドが通っても超えていたら書きこめないので、ここで止める。残りが少ないときは注意を出す。
+      - name: Check firmware size
+        working-directory: qmk
+        run: |
+          line=$(grep -a "The firmware" build.log | tail -1 | sed 's/\x1b\[[0-9;]*m//g')
+          echo "$line"
+          echo "### Firmware size" >> "$GITHUB_STEP_SUMMARY"
+          echo "$line" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$line" ] || echo "$line" | grep -qi "too large"; then
+            echo "::error::ファームウェアが Pro Micro の容量（28,672 バイト）を超えた。書きこめないので、機能を減らすこと"
+            exit 1
+          fi
+          free=$(echo "$line" | sed -n 's/.*, \([0-9]*\) bytes free.*/\1/p')
+          if [ -n "$free" ] && [ "$free" -lt 512 ]; then
+            echo "::warning::残りが ${free} バイトしかない。次に機能を足すと入らないかもしれない"
+          fi
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyball44-${{ env.KEYMAP }}-${{ github.sha }}
+          path: qmk/*.hex
+          if-no-files-found: error

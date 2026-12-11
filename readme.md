@@ -1,16 +1,39 @@
-# How to build
-1. Add this repository sources to qmk_firmware directory "/qmk/keybodads/keyball/".
+# My Keyball44（via_mykeyball）
 
-1. Set up QMK MSYS.
+自分用の Keyball44 のファームウェア。キーマップは [keyball44/keymaps/via_mykeyball](keyball44/keymaps/via_mykeyball)。
 
-1. Command below in QMK MSYS.
+- **PC 側のキーボード配列は US（英語）前提**（2026-12 に JIS 前提から直した）。親指の「英数」（`KC_LNG2`）・「かな」（`KC_LNG1`）は OS の配列に関係なく IME のオフ・オンになる
+- 細かく動かすプレシジョンモード：数字・記号のレイヤー（Enter 長押し）にいる間は CPI が 200 に下がる（`config.h` の `PRECISION_LAYER`）。`PRC_TOG`（押すたびにオン・オフ）・`PRC_SW`（押している間だけ）は Remap の User 1・User 2 に割り当てる
+
+## ビルド（GitHub Actions）
+
+push するたびに GitHub の上でビルドされる（[.github/workflows/build.yml](.github/workflows/build.yml)）。
+
+1. GitHub のこのリポジトリの **Actions** → **Build firmware** → いちばん上の実行を開く
+2. 下の **Artifacts** の `keyball44-via_mykeyball-…` をダウンロードして展開すると `keyball_keyball44_via_mykeyball.hex` がある
+
+別のキーマップをビルドするときは **Build firmware** → **Run workflow** で名前を入れる。
+
+## 書きこみ（Windows・QMK Toolbox）
+
+**注意：書きこむと Remap（VIA）で変えたキー配置は消えて、このソースの配置に戻る**（QMK の VIA は、ビルドした日付が変わるとキーボードの中のキーマップを初期化する）。先に Remap で今のキーマップを保存しておく。
+
+1. [QMK Toolbox](https://github.com/qmk/qmk_toolbox/releases) を入れて開く
+2. **Open** で `.hex` を選ぶ。MCU は `atmega32u4`。**Auto-Flash** にチェック
+3. 片方だけを USB でつなぎ、書きこみモードにする（レイヤー 3 の `QK_BOOT`、またはリセットスイッチを素早く2回）。自動で書きこまれる
+4. **左右両方**に同じ `.hex` を書く（Keyball の組み立て説明書のとおり）
+
+## ローカルでビルド（QMK MSYS）
+
+1. QMK 0.22.14 の qmk_firmware の `keyboards/keyball/` に、このリポジトリの中身を置く
+1. QMK MSYS で
 
     ```
     $ cd /qmk
     $ make SKIP_GIT=yes keyball/keyball44:via_mykeyball:flash
     ```
 
-1. Execute bootleader in your keyboard.
+1. キーボードを書きこみモードにする
 
 # Keyball series original readme
 
