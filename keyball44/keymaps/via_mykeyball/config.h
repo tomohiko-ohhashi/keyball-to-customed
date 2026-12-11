@@ -97,3 +97,6 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // ふだんはどちらもカーソル、スクロールモード（レイヤー3）ではどちらもスクロール。
 // これを消すと元の動き（子機側のボールだけ逆のモード＝ふだんはスクロール）に戻る
 #define KEYBALL_DUAL_BALL_SAME_MODE
+
+// アグモンに肉をあげたことをサブ側に知らせる（custom_oled.c）
+#define SPLIT_TRANSACTION_IDS_USER USER_AGU_FEED
