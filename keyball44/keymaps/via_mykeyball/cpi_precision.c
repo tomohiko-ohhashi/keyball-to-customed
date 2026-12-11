@@ -62,6 +62,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case PRC_SW:  precision_switch(record->event.pressed); return false;
         case PRC_TOG: precision_toggle(record->event.pressed); return false;
         #endif
+        // F15 → End（もとは Remap の Macro 0）
+        case F15_END:
+            if (record->event.pressed) {
+                tap_code(KC_F15);
+                tap_code(KC_END);
+            }
+            return false;
         default: break;
     }
     return true;

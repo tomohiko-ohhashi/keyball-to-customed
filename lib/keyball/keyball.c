@@ -279,7 +279,13 @@ report_mouse_t pointing_device_driver_get_report(report_mouse_t rep) {
     if (is_keyboard_master() && should_report()) {
         // modify mouse report by PMW3360 motion.
         motion_to_mouse(&keyball.this_motion, &rep, is_keyboard_left(), keyball.scroll_mode);
+#ifdef KEYBALL_DUAL_BALL_SAME_MODE
+        // 左右両方にボールがあるとき、相手側のボールも同じモードにする（ふだんはどちらもカーソル、スクロールモードではどちらもスクロール）
+        motion_to_mouse(&keyball.that_motion, &rep, !is_keyboard_left(), keyball.scroll_mode);
+#else
+        // 元の動き：両方にボールがあると、相手側のボールは逆のモード（片方カーソル・片方スクロール）
         motion_to_mouse(&keyball.that_motion, &rep, !is_keyboard_left(), keyball.scroll_mode ^ keyball.this_have_ball);
+#endif
         // store mouse report for OLED.
         keyball.last_mouse = rep;
     }

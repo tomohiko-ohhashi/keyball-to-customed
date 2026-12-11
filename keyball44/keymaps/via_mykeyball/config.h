@@ -70,7 +70,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // マウスプレシジョンモード
 #define PRECISION_ENABLE // 有効化
 #define PRECISION_CPI 2  // 下げた時のCPI (1/100の値を指定。左記ならCPI 200。OLED にも 200 と出る)
-#define PRECISION_LAYER 2 // このレイヤーにいる間だけCPIを下げる（2 = Enter 長押しの数字・記号レイヤー）。やめるならこの行を消す
+// #define PRECISION_LAYER 2 // このレイヤーにいる間だけCPIを下げる。今は使っていない（実際の配置ではレイヤー2は Space／Enter 長押しの移動レイヤーなので）。使うならレイヤー番号を入れて有効にする
 
 // see keyball/lib/README.md
 // マウスホイールの水平方向を有効にする 1:有効
@@ -88,3 +88,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 // スナップモードに遷移するためのインターバル(ミリ秒)を変更するには `KEYBALL_SCROLLSNAP_RESET_TIMER` を、それぞれ config.h で設定できる。
 #define KEYBALL_SCROLLSNAP_TENSION_THRESHOLD 3
 #define KEYBALL_SCROLLSNAP_RESET_TIMER 200
+
+// 左右両方にボールがあるとき、子機側のボールも親機側と同じモードにする（lib/keyball/keyball.c）。
+// ふだんはどちらもカーソル、スクロールモード（レイヤー3）ではどちらもスクロール。
+// これを消すと元の動き（子機側のボールだけ逆のモード＝ふだんはスクロール）に戻る
+#define KEYBALL_DUAL_BALL_SAME_MODE
