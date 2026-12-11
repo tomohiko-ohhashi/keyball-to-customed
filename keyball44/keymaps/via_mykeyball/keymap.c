@@ -81,8 +81,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   ),
 
   // 4: ファンクション・Win+数字（G・H・F15 長押し）
+  // 左手の外側いちばん上は、アグモンに肉をあげる AGU_FEED（2026-12-11 本人が Remap で User 4 を置いたのを写した）
   [4] = LAYOUT_universal(
-    _______,     LGUI(KC_1),  LGUI(KC_2),  LGUI(KC_3),  LGUI(KC_4),  LGUI(KC_5),            KC_F1,       KC_F2,       KC_F3,       KC_F4,       KC_F5,       _______,
+    AGU_FEED,    LGUI(KC_1),  LGUI(KC_2),  LGUI(KC_3),  LGUI(KC_4),  LGUI(KC_5),            KC_F1,       KC_F2,       KC_F3,       KC_F4,       KC_F5,       _______,
     _______,     _______,     _______,     _______,     _______,     _______,               KC_F6,       KC_F7,       KC_F8,       KC_F9,       KC_F10,      _______,
     _______,     LALT(KC_F4), _______,     _______,     _______,     _______,               KC_F11,      KC_F12,      _______,     _______,     _______,     _______,
     _______,     _______,     _______,     _______,     _______,               _______,     _______,     _______,     _______,     _______
