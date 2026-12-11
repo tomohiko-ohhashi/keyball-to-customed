@@ -69,7 +69,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // マウスプレシジョンモード
 #define PRECISION_ENABLE // 有効化
-#define PRECISION_CPI 2  // 下げた時のCPI (1/100の値を指定。左記ならCPI 400)
+#define PRECISION_CPI 2  // 下げた時のCPI (1/100の値を指定。左記ならCPI 200。OLED にも 200 と出る)
+#define PRECISION_LAYER 2 // このレイヤーにいる間だけCPIを下げる（2 = Enter 長押しの数字・記号レイヤー）。やめるならこの行を消す
 
 // see keyball/lib/README.md
 // マウスホイールの水平方向を有効にする 1:有効

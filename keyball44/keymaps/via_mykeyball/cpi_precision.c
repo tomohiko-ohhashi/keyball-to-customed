@@ -1,40 +1,50 @@
 #include QMK_KEYBOARD_H
 
 // CPIのプレシジョンモード実装
+// 細かく動かす（CPI を PRECISION_CPI に下げる）きっかけは3つ。どれか1つでも入っていれば下げ、全部外れたら元の CPI に戻す。
+//   - PRC_TOG：押すたびにオン／オフ
+//   - PRC_SW ：押している間だけ
+//   - PRECISION_LAYER（config.h）のレイヤーに入っている間だけ
 #ifdef PRECISION_ENABLE
 
-static const uint16_t PROGMEM down_cpi = PRECISION_CPI;
+static uint8_t  latest_cpi    = 1;     // 下げる前の CPI（戻すときに使う）
+static bool     cpi_state     = false; // PRC_TOG でオン
+static bool     sw_pressed    = false; // PRC_SW を押している
+static bool     layer_precise = false; // PRECISION_LAYER に入っている
+static bool     applied       = false; // 今 CPI を下げている
 
-static uint16_t latest_cpi = 1;
-static bool     cpi_state  = false;
+static void precision_apply(void) {
+    bool want = cpi_state || sw_pressed || layer_precise;
+    if (want && !applied) {
+        latest_cpi = keyball_get_cpi();
+        keyball_set_cpi(PRECISION_CPI);
+    } else if (!want && applied) {
+        keyball_set_cpi(latest_cpi);
+    }
+    applied = want;
+}
 
 // トグルで切り替え
 void precision_toggle(bool pressed) {
     if (!pressed) {
         return;
     }
-
-    uint16_t current_cpi = keyball_get_cpi();
-    if (!cpi_state || down_cpi != current_cpi) {
-        latest_cpi = current_cpi;
-        keyball_set_cpi(down_cpi);
-        cpi_state = true;
-    } else {
-        keyball_set_cpi(latest_cpi);
-        cpi_state = false;
-    }
+    cpi_state = !cpi_state;
+    precision_apply();
 }
 
 // キー押下中だけ切り替え
 void precision_switch(bool pressed) {
-    if (pressed) {
-        if(!cpi_state) {
-            latest_cpi = keyball_get_cpi();
-        }
-        keyball_set_cpi(down_cpi);
-    } else {
-        keyball_set_cpi(latest_cpi);
-    }
+    sw_pressed = pressed;
+    precision_apply();
+}
+
+// レイヤーが変わったときに layer_state_set_user から呼ぶ
+void precision_layer_update(layer_state_t state) {
+#    ifdef PRECISION_LAYER
+    layer_precise = layer_state_cmp(state, PRECISION_LAYER);
+    precision_apply();
+#    endif
 }
 
 #endif
