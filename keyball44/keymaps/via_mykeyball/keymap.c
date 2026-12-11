@@ -33,15 +33,16 @@ enum my_keyball_keycodes {
     LAY_TOG = KEYBALL_SAFE_RANGE, // レイヤーLEDトグル
     PRC_TOG,                      // Precision モードトグル REMAP User 1 キーで設定
     PRC_SW,                       // Precision モードスイッチ REMAP User 2 キーで設定
+    F15_END,                      // F15 → End と続けて押す（もとは Remap の Macro 0。書きこんでも消えないようソースに入れた）。REMAP User 3
 };
 
-// キー配置は、2026-12-11 時点の Remap（VIA）の配置をそのまま写したもの。
+// キー配置は、2026-12-11 にキーボードから読み出した Remap（VIA）の配置をそのまま写したもの（backup/2026-12-11/）。
 // 書きこむと Remap で変えた配置はこのソースの配置に戻る（VIA はビルド日が変わると初期化する）ので、
 // Remap で変えたらここにも写すこと。
 // - PC 側のキーボード配列は US（英語）前提。記号は US のキーコードで書く
 // - 日本語入力：英数（KC_LNG2）は左親指の長押しレイヤー3のキー、かな（KC_LNG1）はレイヤー2の右親指
-// - トラックボールは左右両方（Remap の Ball availability = Dual）。ボールの下になる L32・L33・R33・R32 は使わない
-// - Macro 0（QK_MACRO_0）の中身は Remap の Macro に入っていて、書きこむと消える
+// - トラックボールは左右両方（Remap の Ball availability = Dual）。ボールの下になる L32・L33・R33・R32 は押せないが、キーボードの中の値をそのまま写してある
+// - レイヤー2の左親指のいちばん外は、もと Remap の Macro 0（F15 → End）。マクロは書きこむと消えるので、同じ動きの F15_END に置きかえた
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   // 0: 文字（ホームの長押しでレイヤー：D=5、F・J=3、G・H=4）
@@ -49,7 +50,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TAB,      KC_Q,        KC_W,        KC_E,        KC_R,        KC_T,                  KC_Y,        KC_U,        KC_I,        KC_O,        KC_P,        KC_ESC,
     KC_LCTL,     KC_A,        KC_S,        LT(5,KC_D),  LT(3,KC_F),  LT(4,KC_G),            LT(4,KC_H),  LT(3,KC_J),  KC_K,        KC_L,        KC_MINS,     KC_RGUI,
     KC_LSFT,     KC_Z,        KC_X,        KC_C,        KC_V,        KC_B,                  KC_N,        KC_M,        KC_COMM,     KC_DOT,      KC_SLSH,     KC_RALT,
-    LT(4,KC_F15),KC_NO,       KC_NO,       LT(2,KC_SPC),LT(3,KC_LNG2),          LT(3,KC_BSPC),LT(2,KC_ENT),KC_NO,       KC_NO,       KC_F17
+    LT(4,KC_F15),KC_LGUI,     LCTL_T(KC_LNG2),LT(2,KC_SPC),LT(3,KC_LNG2),          LT(3,KC_BSPC),LT(2,KC_ENT),LT(5,KC_BSPC),KC_RALT,     KC_F17
   ),
 
   // 1: マウス（ボールを動かすと自動で入る。A・; は押している間プレシジョン）
@@ -57,7 +58,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______,     _______,     _______,     _______,     _______,     _______,               _______,     _______,     _______,     _______,     _______,     _______,
     _______,     PRC_SW,      KC_BTN2,     LT(1,KC_D),  KC_BTN1,     KC_BTN3,               KC_BTN3,     KC_BTN1,     LT(1,KC_K),  KC_BTN2,     PRC_SW,      _______,
     _______,     _______,     _______,     _______,     _______,     _______,               _______,     _______,     _______,     _______,     _______,     _______,
-    _______,     _______,     _______,     KC_SPC,      _______,               _______,     KC_ENT,      _______,     _______,     _______
+    _______,     _______,     _______,     KC_SPC,      _______,               _______,     KC_ENT,      KC_BSPC,     _______,     _______
   ),
 
   // 2: 移動・編集（Space／Enter 長押し）
@@ -65,7 +66,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______,     LCA(KC_TAB), LALT(KC_LEFT),KC_UP,       LALT(KC_RGHT),LCTL(KC_TAB),          KC_INS,      _______,     KC_UP,       _______,     KC_PSCR,     _______,
     _______,     KC_ESC,      KC_LEFT,     KC_DOWN,     KC_RGHT,     KC_PGUP,               KC_TAB,      KC_LEFT,     KC_DOWN,     KC_RGHT,     KC_RGUI,     _______,
     _______,     KC_TAB,      KC_LALT,     KC_LCTL,     KC_LSFT,     KC_PGDN,               KC_LGUI,     KC_PGUP,     KC_PGDN,     KC_HOME,     KC_END,      _______,
-    QK_MACRO_0,  _______,     _______,     _______,     _______,               KC_LNG2,     KC_LNG1,     _______,     _______,     _______
+    F15_END,     KC_DOT,      _______,     _______,     _______,               KC_LNG2,     KC_LNG1,     KC_BSPC,     _______,     _______
   ),
 
   // 3: 記号（F・J・英数・BS 長押し。このレイヤーではボールがスクロールになる）
@@ -73,7 +74,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______,     KC_QUOT,     KC_DQUO,     KC_EQL,      KC_ASTR,     KC_TILD,               _______,     _______,     KC_LPRN,     KC_RPRN,     KC_PLUS,     _______,
     _______,     KC_AT,       KC_SCLN,     KC_DLR,      _______,     KC_GRV,                KC_HASH,     _______,     KC_LBRC,     KC_RBRC,     _______,     _______,
     _______,     KC_PERC,     KC_EXLM,     KC_CIRC,     KC_PIPE,     KC_BSLS,               KC_AMPR,     KC_COLN,     KC_LCBR,     KC_RCBR,     _______,     _______,
-    QK_BOOT,     _______,     _______,     _______,     _______,               _______,     KC_ENT,      _______,     _______,     QK_BOOT
+    QK_BOOT,     KBC_RST,     _______,     _______,     _______,               _______,     KC_ENT,      KC_DEL,      _______,     QK_BOOT
   ),
 
   // 4: ファンクション・Win+数字（G・H・F15 長押し）
@@ -89,7 +90,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______,     _______,     _______,     _______,     _______,     _______,               KC_PSLS,     KC_7,        KC_8,        KC_9,        KC_PMNS,     _______,
     _______,     PRC_SW,      KC_BTN2,     LT(5,KC_D),  KC_BTN1,     KC_BTN3,               KC_PAST,     KC_4,        KC_5,        KC_6,        KC_PPLS,     _______,
     _______,     _______,     _______,     _______,     _______,     _______,               KC_0,        KC_1,        KC_2,        KC_3,        KC_PDOT,     _______,
-    _______,     _______,     _______,     KC_SPC,      _______,               _______,     KC_ENT,      _______,     _______,     _______
+    _______,     _______,     _______,     KC_SPC,      _______,               _______,     KC_ENT,      KC_BSPC,     _______,     _______
   ),
 };
 // clang-format on
